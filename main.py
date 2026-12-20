@@ -139,13 +139,37 @@ def withdraw_funds() -> None:
 
     print("Account not found.")
             
+def update_account() -> None:
+    account_number = prompt_int("Enter your account number: ")
+    accounts = load_accounts()
+    
+    for account in accounts:
+        if account["account_number"] == account_number:
+            choice = int(input("Enter 1 to edit email and 2 to edit phone number: "))
+            
+            if choice == 1:
+                email = input("Enter new Email: ")
+                account["email"] = email
+                save_accounts(accounts)
+                print("Your account has been successfully updated !")
+                
+            elif choice == 2:
+                phone = input("Enter new Phone number: ")
+                account["phone"] = phone
+                save_accounts(accounts)
+                print("Your account has been successfully updated !")
+                
+            else:
+                print("Invalid choice !")
+                return
 
 def main() -> None:
     actions = {
         "1": ("Create Account", create_account),
         "2": ("Deposit", deposit_funds),
         "3": ("Withdraw", withdraw_funds),
-        "4": ("Exit", None),
+        "4": ("Update Account", update_account),
+        "5": ("Exit", None),
     }
 
     while True:
@@ -154,7 +178,7 @@ def main() -> None:
             print(f"{key}. {label}")
 
         choice = input("Choose an option: ").strip()
-        if choice == "4":
+        if choice == "5":
             print("Goodbye.")
             break
 
