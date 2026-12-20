@@ -117,12 +117,35 @@ def deposit_funds() -> None:
 
     print("Account not found.")
 
+def withdraw_funds() -> None:
+    account_number = prompt_int("Enter your account number: ")
+    accounts = load_accounts()
+
+    for account in accounts:
+        if account["account_number"] == account_number:
+            if account["balance"] <= 0:
+                print("Insufficient balance to withdraw.")
+                return
+
+            amount = prompt_int("Enter amount to be withdrawn: ", min_value=1)
+            if amount > account["balance"]:
+                print("Withdraw amount cannot be more than current balance!")
+                exit()
+
+            account["balance"] -= amount
+            save_accounts(accounts)
+            print(f"Withdraw successful. Your current balance is: {account['balance']}")
+            return
+
+    print("Account not found.")
+            
 
 def main() -> None:
     actions = {
         "1": ("Create Account", create_account),
         "2": ("Deposit", deposit_funds),
-        "3": ("Exit", None),
+        "3": ("Withdraw", withdraw_funds),
+        "4": ("Exit", None),
     }
 
     while True:
@@ -131,7 +154,7 @@ def main() -> None:
             print(f"{key}. {label}")
 
         choice = input("Choose an option: ").strip()
-        if choice == "3":
+        if choice == "4":
             print("Goodbye.")
             break
 
