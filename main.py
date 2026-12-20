@@ -4,6 +4,7 @@ from pathlib import Path
 
 DATA_FILE = Path("accounts.json")
 
+
 def load_accounts() -> list[dict]:
     if not DATA_FILE.exists():
         return []
@@ -14,11 +15,9 @@ def load_accounts() -> list[dict]:
     except json.JSONDecodeError:
         return []
 
-
 def save_accounts(accounts: list[dict]) -> None:
     with DATA_FILE.open("w", encoding="utf-8") as file:
         json.dump(accounts, file, indent=4)
-
 
 def generate_account_number(existing_numbers: set[int]) -> int:
     while True:
@@ -39,6 +38,11 @@ def prompt_int(prompt: str, min_value: int | None = None) -> int:
             continue
         return value
 
+def is_valid_phone(phone: str) -> bool:
+    return phone.isdigit() and len(phone) == 10
+
+def is_valid_email(email: str) -> bool:
+    return "@" in email and "." in email.split("@")[-1] and " " not in email
 
 def build_account_record(
     full_name: str,
@@ -57,7 +61,6 @@ def build_account_record(
         "balance": balance,
     }
 
-
 def create_account() -> None:
     full_name = input("Enter your Full Name: ").strip()
     if not full_name:
@@ -70,8 +73,12 @@ def create_account() -> None:
         return
 
     email = input("Enter your Email: ").strip()
+    if not is_valid_email(email):
+        print("Sorry, please enter a valid email address!")
+        return
+
     phone = input("Enter your Phone Number: ").strip()
-    if not (phone.isdigit() and len(phone) == 10):
+    if not is_valid_phone(phone):
         print("Sorry, Phone Number must be 10 digits!")
         return
 
@@ -102,7 +109,6 @@ def create_account() -> None:
         f"Balance: {initial_deposit}"
     )
 
-
 def deposit_funds() -> None:
     account_number = prompt_int("Enter your account number: ")
     accounts = load_accounts()
@@ -130,7 +136,7 @@ def withdraw_funds() -> None:
             amount = prompt_int("Enter amount to be withdrawn: ", min_value=1)
             if amount > account["balance"]:
                 print("Withdraw amount cannot be more than current balance!")
-                exit()
+                return
 
             account["balance"] -= amount
             save_accounts(accounts)
@@ -138,30 +144,63 @@ def withdraw_funds() -> None:
             return
 
     print("Account not found.")
-            
+
 def update_account() -> None:
     account_number = prompt_int("Enter your account number: ")
     accounts = load_accounts()
-    
+
     for account in accounts:
         if account["account_number"] == account_number:
-            choice = int(input("Enter 1 to edit email and 2 to edit phone number: "))
-            
+            print("1. Edit email")
+            print("2. Edit phone number")
+            choice = prompt_int("Enter your choice (1 or 2): ")
+
             if choice == 1:
-                email = input("Enter new Email: ")
+                email = input("Enter new Email: ").strip()
+                if not is_valid_email(email):
+                    print("Invalid email address!")
+                    return
                 account["email"] = email
                 save_accounts(accounts)
-                print("Your account has been successfully updated !")
-                
+                print("Your account has been successfully updated!")
             elif choice == 2:
-                phone = input("Enter new Phone number: ")
+                phone = input("Enter new Phone number: ").strip()
+                if not is_valid_phone(phone):
+                    print("Phone Number must be 10 digits!")
+                    return
                 account["phone"] = phone
                 save_accounts(accounts)
-                print("Your account has been successfully updated !")
-                
+                print("Your account has been successfully updated!")
             else:
-                print("Invalid choice !")
-                return
+                print("Invalid choice!")
+            return
+
+    print("Account not found.")
+
+def delete_account() -> None:
+    account_number = prompt_int("Enter your account number: ")
+    accounts = load_accounts()
+
+    for account in accounts:
+        if account["account_number"] == account_number:
+            choice = (
+                input(
+                    'Are you sure to delete your account?\nPress "Y" to DELETE and "N" to CANCEL: '
+                )
+                .strip()
+                .lower()
+            )
+            if choice == "y":
+                accounts.remove(account)
+                save_accounts(accounts)
+                print("Your account has been successfully deleted!")
+            elif choice == "n":
+                print("Account deletion cancelled!")
+            else:
+                print("Invalid choice!")
+            return
+
+    print("Account not found.")
 
 def main() -> None:
     actions = {
@@ -169,7 +208,8 @@ def main() -> None:
         "2": ("Deposit", deposit_funds),
         "3": ("Withdraw", withdraw_funds),
         "4": ("Update Account", update_account),
-        "5": ("Exit", None),
+        "5": ("Delete Account", delete_account),
+        "6": ("Exit", None),
     }
 
     while True:
@@ -178,7 +218,7 @@ def main() -> None:
             print(f"{key}. {label}")
 
         choice = input("Choose an option: ").strip()
-        if choice == "5":
+        if choice == "6":
             print("Goodbye.")
             break
 
