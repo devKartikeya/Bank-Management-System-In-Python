@@ -1,9 +1,9 @@
 import json
 import random
 from pathlib import Path
+from utilities import is_valid_email, is_valid_phone, generate_account_number
 
 DATA_FILE = Path("accounts.json")
-
 
 def load_accounts() -> list[dict]:
     if not DATA_FILE.exists():
@@ -19,12 +19,6 @@ def save_accounts(accounts: list[dict]) -> None:
     with DATA_FILE.open("w", encoding="utf-8") as file:
         json.dump(accounts, file, indent=4)
 
-def generate_account_number(existing_numbers: set[int]) -> int:
-    while True:
-        number = random.randint(1000000000, 9999999999)
-        if number not in existing_numbers:
-            return number
-
 def prompt_int(prompt: str, min_value: int | None = None) -> int:
     while True:
         raw = input(prompt).strip()
@@ -37,12 +31,6 @@ def prompt_int(prompt: str, min_value: int | None = None) -> int:
             print(f"Value must be at least {min_value}.")
             continue
         return value
-
-def is_valid_phone(phone: str) -> bool:
-    return phone.isdigit() and len(phone) == 10
-
-def is_valid_email(email: str) -> bool:
-    return "@" in email and "." in email.split("@")[-1] and " " not in email
 
 def build_account_record(
     full_name: str,

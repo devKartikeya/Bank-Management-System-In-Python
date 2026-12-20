@@ -1,1 +1,10 @@
-[]
+[
+    {
+        "full_name": "KM",
+        "age": 20,
+        "email": "km@gmail.com",
+        "phone": "7747777777",
+        "account_number": 6207917181,
+        "balance": 9000
+    }
+]
