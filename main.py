@@ -32,6 +32,35 @@ def prompt_int(prompt: str, min_value: int | None = None) -> int:
             continue
         return value
 
+def list_all_accounts():
+    accounts = load_accounts()
+    print(accounts)
+          
+admin_options = {
+    "1": ("Lists all accounts", list_all_accounts)
+}
+
+def check_admin():
+    admin = input("Enter Admin Password").strip()
+    with open(".env", "r") as file:
+        content = file.read()
+        admin_passwod = content.split("=")
+        if (admin == admin_passwod[1].strip()):
+            print(f"Welcome {admin}")
+            
+            for key, (label, _) in admin_options.items():
+                        print(f"{key}. {label}")
+            
+            choice = input("Choose an option: ").strip()
+            
+            action = admin_options.get(choice)
+            _, handler = action
+            handler()
+           
+        else: 
+            print("Do not try to enter the system")
+            exit()
+
 def build_account_record(
     full_name: str,
     age: int,
@@ -198,6 +227,7 @@ def main() -> None:
         "4": ("Update Account", update_account),
         "5": ("Delete Account", delete_account),
         "6": ("Exit", None),
+        "7": ("Admin Login", check_admin),
     }
 
     while True:
